@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#101817" id="meta-theme-color" />
+  <title>Дневник СМЭР</title>
+  <style>
+    :root {
+      --bg: #101817;
+      --card: #182321;
+      --input-bg: #121c1a;
+      --primary: #38a89d;
+      --primary-hover: #2e8f85;
+      --primary-soft: rgba(56, 168, 157, 0.16);
+      --text: #eaf2f0;
+      --muted: #95aba6;
+      --border: #273734;
+      --chip-bg: #1e2c29;
+      --nav-bg: #141e1c;
+      --toast-bg: #e6f2ef;
+      --toast-text: #101817;
+      --danger: #f97066;
+      --danger-soft: rgba(249, 112, 102, 0.16);
+      --warn: #fdb022;
+      --warn-soft: rgba(253, 176, 34, 0.16);
+      --ok: #47cd89;
+      --ok-soft: rgba(71, 205, 137, 0.16);
+      --radius: 16px;
+    }
+
+    body.light-theme {
+      --bg: #f4f8f7;
+      --card: #ffffff;
+      --input-bg: #fbfdfc;
+      --primary: #0f5c56;
+      --primary-hover: #0b4742;
+      --primary-soft: #d9efe9;
+      --text: #182220;
+      --muted: #5c6e6a;
+      --border: #dce7e4;
+      --chip-bg: #f7faf9;
+      --nav-bg: #ffffff;
+      --toast-bg: #182220;
+      --toast-text: #ffffff;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --warn: #b54708;
+      --warn-soft: #fffaeb;
+      --ok: #067647;
+      --ok-soft: #ecfdf3;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card, .card, .entry {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      padding: 10px 8px;
+      text-align: center;
+      margin-bottom: 0;
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    textarea, select, input[type="text"] {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    textarea:focus, select:focus, input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--card);
+    }
+
+    textarea {
+      min-height: 74px;
+      resize: vertical;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--chip-bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #0b1413;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    body.light-theme .chip.active {
+      color: #ffffff;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .badge-pct {
+      min-width: 56px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #0b1413;
+    }
+
+    body.light-theme .btn-primary {
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13.5px;
+      padding: 10px;
+    }
+
+    .btn-del {
+      background: transparent;
+      color: var(--danger);
+      border: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .actions-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .entry-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .entry-date {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .pill-high { background: var(--danger-soft); color: var(--danger); }
+    .pill-mid { background: var(--warn-soft); color: var(--warn); }
+    .pill-low { background: var(--ok-soft); color: var(--ok); }
+
+    .entry-line {
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .entry-line strong {
+      color: var(--primary);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 14px 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Дневник СМЭР</h1>
+      <p>Ситуация · Мысли · Эмоции · Реакция</p>
+    </div>
+    <button type="button" class="theme-btn" id="theme-toggle">Светлая тема</button>
+  </header>
+
+  <main class="container">
+    <section id="tab-new" class="tab-panel active">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-count">0</div>
+          <div class="stat-lbl">Записей</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-avg">—</div>
+          <div class="stat-lbl">Средняя %</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-top">—</div>
+          <div class="stat-lbl">Частая эмоция</div>
+        </div>
+      </div>
+
+      <form id="smer-form" class="card">
+        <div class="field">
+          <label for="situation">Ситуация (С) <span class="hint">— что произошло? где, когда, с кем?</span></label>
+          <textarea id="situation" placeholder="Только факты, без домыслов..." required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="thoughts">Автоматические мысли (М) <span class="hint">— о чём подумала? чего опасаюсь?</span></label>
+          <textarea id="thoughts" placeholder="Что мелькнуло в голове перед эмоцией?" required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="emotion">Эмоция (Э)</label>
+          <select id="emotion">
+            <option value="Тревога">Тревога</option>
+            <option value="Паника">Паника</option>
+            <option value="Страх">Страх</option>
+            <option value="Раздражение">Раздражение</option>
+            <option value="Злость">Злость</option>
+            <option value="Обида">Обида</option>
+            <option value="Грусть">Грусть</option>
+            <option value="Вина">Вина</option>
+            <option value="Стыд">Стыд</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="intensity">Интенсивность эмоции</label>
+          <div class="range-row">
+            <input type="range" id="intensity" min="0" max="100" step="5" value="60" />
+            <span class="badge-pct" id="intensity-val">60%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Ощущения в теле <span class="hint">— быстрый выбор</span></label>
+          <div class="chips" id="body-chips">
+            <button type="button" class="chip" data-val="Сердцебиение">Сердцебиение</button>
+            <button type="button" class="chip" data-val="Ком в горле">Ком в горле</button>
+            <button type="button" class="chip" data-val="Сжатие в груди">Сжатие в груди</button>
+            <button type="button" class="chip" data-val="Дрожь / тремор">Дрожь / тремор</button>
+            <button type="button" class="chip" data-val="Головокружение">Головокружение</button>
+            <button type="button" class="chip" data-val="Напряжение мышц">Напряжение мышц</button>
+            <button type="button" class="chip" data-val="Спазм в животе">Спазм в животе</button>
+            <button type="button" class="chip" data-val="Спокойно">Спокойно</button>
+          </div>
+          <input type="text" id="body-extra" placeholder="Своё ощущение (если нужно)..." style="margin-top:8px;" />
+        </div>
+
+        <div class="field">
+          <label for="reaction">Реакция / действия (Р) <span class="hint">— что сделала?</span></label>
+          <textarea id="reaction" placeholder="Позвонила, проверила, отвлеклась, ушла..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="alternative">Альтернативный взгляд <span class="hint">— можно заполнить позже</span></label>
+          <textarea id="alternative" placeholder="Какие есть факты? Что сказала бы близкому человеку?"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="save-btn">Сохранить запись</button>
+      </form>
+    </section>
+
+    <section id="tab-history" class="tab-panel">
+      <div class="card actions-grid">
+        <button type="button" class="btn btn-secondary" id="export-csv">Экспорт CSV</button>
+        <button type="button" class="btn btn-secondary" id="export-json">Экспорт JSON</button>
+        <button type="button" class="btn btn-secondary" id="copy-json">Копировать JSON</button>
+        <button type="button" class="btn btn-secondary" id="load-samples">Примеры</button>
+        <button type="button" class="btn btn-secondary full" id="import-backup">Импорт из CSV / JSON</button>
+        <input type="file" id="import-file-input" accept=".csv,.json,text/csv,application/json" style="display:none;" />
+      </div>
+      <div id="entries-list">
+        <div class="card" style="text-align:center;color:var(--muted);">Пока нет записей. Добавь первую во вкладке «Запись» или нажми «Примеры».</div>
+      </div>
+    </section>
+
+    <section id="tab-help" class="tab-panel">
+      <div class="card">
+        <h3 style="margin-top:0;color:var(--primary);">Вопросы для разбора (ABC / СМЭР)</h3>
+        <p class="entry-line"><strong>Ситуация:</strong> Что конкретно произошло? Где, когда, с кем? Отдели факт от оценки.</p>
+        <p class="entry-line"><strong>Мысли:</strong> Что возникло в голове до эмоции? Чего я опасаюсь? Какая мысль «цепляет» сильнее всего?</p>
+        <p class="entry-line"><strong>Эмоции:</strong> Насколько ярко это ощущается от 0 до 100%? Сравни с прошлой похожей ситуацией.</p>
+        <p class="entry-line"><strong>Реакция:</strong> Что изменилось в теле? Какие действия я предприняла и помогли ли они вдолгую?</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;color:var(--primary);">Быстрое выравнивание</h3>
+        <p class="entry-line"><strong>Дыхание 4–4–4–4:</strong> вдох на 4 счёта, пауза 4, выдох на 4, пауза 4 — 3–4 цикла.</p>
+        <p class="entry-line"><strong>5–4–3–2–1:</strong> назови 5 предметов вокруг, 4 тактильных ощущения, 3 звука, 2 запаха, 1 вкус.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="tab-new">Запись</button>
+    <button type="button" class="nav-btn" data-tab="tab-history">История</button>
+    <button type="button" class="nav-btn" data-tab="tab-help">Памятка</button>
+  </nav>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const LEGACY_KEY = 'smer_entries_v1';
+      const THEME_KEY = 'smer_theme_v1';
+      const DB_NAME = 'smer_diary_db';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'entries';
+
+      let entries = [];
+      let dbPromise = null;
+
+      const form = document.getElementById('smer-form');
+      const intensityInput = document.getElementById('intensity');
+      const intensityVal = document.getElementById('intensity-val');
+      const themeBtn = document.getElementById('theme-toggle');
+      const metaTheme = document.getElementById('meta-theme-color');
+      const entriesList = document.getElementById('entries-list');
+      const importInput = document.getElementById('import-file-input');
+
+      function showToast(text) {
+        const el = document.getElementById('toast');
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2500);
+      }
+
+      function updateSliderBadge() {
+        const val = Number(intensityInput.value);
+        intensityVal.textContent = val + '%';
+        if (val >= 70) {
+          intensityVal.style.background = 'var(--danger-soft)';
+          intensityVal.style.color = 'var(--danger)';
+        } else if (val >= 40) {
+          intensityVal.style.background = 'var(--warn-soft)';
+          intensityVal.style.color = 'var(--warn)';
+        } else {
+          intensityVal.style.background = 'var(--ok-soft)';
+          intensityVal.style.color = 'var(--ok)';
+        }
+      }
+
+      intensityInput.addEventListener('input', updateSliderBadge);
+      intensityInput.addEventListener('change', updateSliderBadge);
+      updateSliderBadge();
+
+      function applyTheme(mode) {
+        const light = mode === 'light';
+        document.body.classList.toggle('light-theme', light);
+        themeBtn.textContent = light ? 'Тёмная тема' : 'Светлая тема';
+        if (metaTheme) {
+          metaTheme.setAttribute('content', light ? '#0f5c56' : '#101817');
+        }
+      }
+
+      let initialTheme = 'dark';
+      try {
+        initialTheme = localStorage.getItem(THEME_KEY) || 'dark';
+      } catch (e) {}
+      applyTheme(initialTheme);
+
+      themeBtn.addEventListener('click', function () {
+        const next = document.body.classList.contains('light-theme') ? 'dark' : 'light';
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (e) {}
+        applyTheme(next);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('data-tab');
+          document.querySelectorAll('.nav-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          document.querySelectorAll('.tab-panel').forEach(function (panel) {
+            panel.classList.toggle('active', panel.id === targetId);
+          });
+          if (targetId === 'tab-history') {
+            refreshEntries();
+          }
+        });
+      });
+
+      document.getElementById('body-chips').addEventListener('click', function (e) {
+        const chip = e.target.closest('.chip');
+        if (chip) chip.classList.toggle('active');
+      });
+
+      function normalizeEntry(raw, idx) {
+        const num = Number(raw && raw.intensity != null ? raw.intensity : 60);
+        const clamped = Number.isFinite(num) ? Math.max(0, Math.min(100, Math.round(num))) : 60;
+        return {
+          id: raw && raw.id
+            ? String(raw.id)
+            : 'entry-' + Date.now() + '-' + (idx || 0) + '-' + Math.random().toString(36).slice(2, 6),
+          createdAt: raw && raw.createdAt ? String(raw.createdAt) : new Date().toISOString(),
+          situation: String((raw && raw.situation) || '').trim(),
+          thoughts: String((raw && raw.thoughts) || '').trim(),
+          emotion: String((raw && raw.emotion) || 'Тревога').trim() || 'Тревога',
+          intensity: clamped,
+          body: String((raw && raw.body) || '').trim(),
+          reaction: String((raw && raw.reaction) || '').trim(),
+          alternative: String((raw && raw.alternative) || '').trim()
+        };
+      }
+
+      function sortDesc(list) {
+        return list.slice().sort(function (a, b) {
+          return (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0);
+        });
+      }
+
+      function openDb() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise(function (resolve, reject) {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB недоступна'));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = function (e) {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+              store.createIndex('createdAt', 'createdAt', { unique: false });
+            }
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error); };
+        });
+        return dbPromise;
+      }
+
+      async function migrateLegacy(db) {
+        let raw = null;
+        try {
+          raw = localStorage.getItem(LEGACY_KEY);
+        } catch (e) {}
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            await new Promise(function (resolve, reject) {
+              const tx = db.transaction(STORE_NAME, 'readwrite');
+              const store = tx.objectStore(STORE_NAME);
+              parsed.forEach(function (item, idx) {
+                store.put(normalizeEntry(item, idx));
+              });
+              tx.oncomplete = resolve;
+              tx.onerror = function () { reject(tx.error); };
+            });
+          }
+          localStorage.removeItem(LEGACY_KEY);
+        } catch (e) {}
+      }
+
+      async function refreshEntries() {
+        try {
+          const db = await openDb();
+          await migrateLegacy(db);
+          const list = await new Promise(function (resolve, reject) {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).getAll();
+            req.onsuccess = function () { resolve(Array.isArray(req.result) ? req.result : []); };
+            req.onerror = function () { reject(req.error); };
+          });
+          entries = sortDesc(list.map(normalizeEntry));
+        } catch (e) {}
+        renderAll();
+      }
+
+      async function saveItems(items) {
+        try {
+          const db = await openDb();
+          await new Promise(function (resolve, reject) {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            items.forEach(function (item, idx) {
+              store.put(normalizeEntry(item, idx));
+            });
+            tx.oncomplete = resolve;
+            tx.onerror = function () { reject(tx.error); };
+          });
+          await refreshEntries();
+        } catch (e) {
+          const map = new Map();
+          entries.forEach(function (item) { map.set(item.id, item); });
+          items.forEach(function (item, idx) {
+            const norm = normalizeEntry(item, idx);
+            map.set(norm.id, norm);
+          });
+          entries = sortDesc(Array.from(map.values()));
+          renderAll();
+        }
+      }
+
+      async function removeItem(id) {
+        try {
+          const db = await openDb();
+          await new Promise(function (resolve, reject) {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(id);
+            tx.oncomplete = resolve;
+            tx.onerror = function () { reject(tx.error); };
+          });
+          await refreshEntries();
+        } catch (e) {
+          entries = entries.filter(function (item) { return item.id !== id; });
+          renderAll();
+        }
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtDate(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso || '');
+        return d.toLocaleString('ru-RU', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function renderAll() {
+        document.getElementById('stat-count').textContent = String(entries.length);
+        if (!entries.length) {
+          document.getElementById('stat-avg').textContent = '—';
+          document.getElementById('stat-top').textContent = '—';
+          entriesList.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">Пока нет записей. Добавь первую во вкладке «Запись» или нажми «Примеры».</div>';
+          return;
+        }
+
+        const avg = Math.round(entries.reduce(function (s, e) { return s + e.intensity; }, 0) / entries.length);
+        document.getElementById('stat-avg').textContent = avg + '%';
+
+        const counts = Object.create(null);
+        let top = '—';
+        let max = 0;
+        entries.forEach(function (e) {
+          counts[e.emotion] = (counts[e.emotion] || 0) + 1;
+          if (counts[e.emotion] > max) {
+            max = counts[e.emotion];
+            top = e.emotion;
+          }
+        });
+        document.getElementById('stat-top').textContent = top;
+
+        entriesList.innerHTML = entries.map(function (item) {
+          const pill = item.intensity >= 70 ? 'pill-high' : item.intensity >= 40 ? 'pill-mid' : 'pill-low';
+          return (
+            '<article class="entry" data-id="' + esc(item.id) + '">' +
+              '<div class="entry-top">' +
+                '<span class="entry-date">' + esc(fmtDate(item.createdAt)) + '</span>' +
+                '<div class="entry-right">' +
+                  '<span class="pill ' + pill + '">' + esc(item.emotion) + ' · ' + item.intensity + '%</span>' +
+                  '<button type="button" class="btn-del" data-del="' + esc(item.id) + '">Удалить</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="entry-line"><strong>Ситуация (С):</strong> ' + esc(item.situation) + '</div>' +
+              '<div class="entry-line"><strong>Мысли (М):</strong> ' + esc(item.thoughts) + '</div>' +
+              (item.body ? '<div class="entry-line"><strong>Тело:</strong> ' + esc(item.body) + '</div>' : '') +
+              (item.reaction ? '<div class="entry-line"><strong>Реакция (Р):</strong> ' + esc(item.reaction) + '</div>' : '') +
+              (item.alternative ? '<div class="entry-line"><strong>Альтернатива:</strong> ' + esc(item.alternative) + '</div>' : '') +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const situation = document.getElementById('situation').value.trim();
+        const thoughts = document.getElementById('thoughts').value.trim();
+        if (!situation || !thoughts) {
+          showToast('Заполни ситуацию и мысли');
+          return;
+        }
+        const bodyParts = [];
+        document.querySelectorAll('#body-chips .chip.active').forEach(function (chip) {
+          bodyParts.push(chip.getAttribute('data-val'));
+        });
+        const extra = document.getElementById('body-extra').value.trim();
+        if (extra) bodyParts.push(extra);
+
+        await saveItems([{
+          situation: situation,
+          thoughts: thoughts,
+          emotion: document.getElementById('emotion').value,
+          intensity: Number(intensityInput.value),
+          body: bodyParts.join(', '),
+          reaction: document.getElementById('reaction').value.trim(),
+          alternative: document.getElementById('alternative').value.trim()
+        }]);
+
+        form.reset();
+        intensityInput.value = '60';
+        updateSliderBadge();
+        document.querySelectorAll('#body-chips .chip.active').forEach(function (chip) {
+          chip.classList.remove('active');
+        });
+        showToast('Запись сохранена');
+      });
+
+      entriesList.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-del]');
+        if (!btn) return;
+        removeItem(btn.getAttribute('data-del')).then(function () {
+          showToast('Запись удалена');
+        });
+      });
+
+      document.getElementById('load-samples').addEventListener('click', function () {
+        const now = Date.now();
+        saveItems([
+          {
+            id: 'sample-1',
+            createdAt: new Date(now - 86400000).toISOString(),
+            situation: 'Вечером не ответили на сообщение в течение часа.',
+            thoughts: 'Наверное, я сказала что-то лишнее и на меня обиделись.',
+            emotion: 'Тревога',
+            intensity: 70,
+            body: 'Сжатие в груди, Напряжение мышц',
+            reaction: 'Несколько раз проверяла телефон.',
+            alternative: 'Человек мог быть занят; раньше такое уже бывало.'
+          },
+          {
+            id: 'sample-2',
+            createdAt: new Date(now - 18000000).toISOString(),
+            situation: 'Перед созвоном заметила опечатку в слайде.',
+            thoughts: 'Сейчас все решат, что я плохо подготовилась.',
+            emotion: 'Стыд',
+            intensity: 40,
+            body: 'Ком в горле',
+            reaction: 'Исправила слайд и сделала пару медленных выдохов.',
+            alternative: 'Одна опечатка не отменяет всей работы.'
+          }
+        ]).then(function () {
+          showToast('Примеры добавлены');
+        });
+      });
+
+      function downloadText(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      document.getElementById('export-csv').addEventListener('click', function () {
+        if (!entries.length) {
+          showToast('Нет записей для экспорта');
+          return;
+        }
+        const cols = ['id', 'createdAt', 'situation', 'thoughts', 'emotion', 'intensity', 'body', 'reaction', 'alternative'];
+        const lines = [cols.join(';')];
+        entries.forEach(function (item) {
+          lines.push(cols.map(function (k) {
+            return '"' + String(item[k] || '').replace(/"/g, '""') + '"';
+          }).join(';'));
+        });
+        downloadText('smer-diary-' + new Date().toISOString().slice(0, 10) + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;');
+        showToast('CSV подготовлен');
+      });
+
+      document.getElementById('export-json').addEventListener('click', function () {
+        if (!entries.length) {
+          showToast('Нет записей для экспорта');
+          return;
+        }
+        downloadText('smer-diary-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(entries, null, 2), 'application/json;charset=utf-8;');
+        showToast('JSON подготовлен');
+      });
+
+      document.getElementById('copy-json').addEventListener('click', async function () {
+        if (!entries.length) {
+          showToast('Нет записей для копирования');
+          return;
+        }
+        const payload = JSON.stringify(entries, null, 2);
+        try {
+          await navigator.clipboard.writeText(payload);
+          showToast('JSON скопирован в буфер');
+        } catch (e) {
+          const area = document.createElement('textarea');
+          area.value = payload;
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand('copy');
+          document.body.removeChild(area);
+          showToast('JSON скопирован');
+        }
+      });
+
+      function parseCsv(text) {
+        const clean = text.replace(/^\uFEFF/, '');
+        const firstBreak = clean.search(/\r?\n/);
+        const head = firstBreak === -1 ? clean : clean.slice(0, firstBreak);
+        const delim = head.split(';').length >= head.split(',').length ? ';' : ',';
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let quote = false;
+
+        for (let i = 0; i < clean.length; i++) {
+          const c = clean[i];
+          const n = clean[i + 1];
+          if (quote) {
+            if (c === '"' && n === '"') {
+              cell += '"';
+              i++;
+            } else if (c === '"') {
+              quote = false;
+            } else {
+              cell += c;
+            }
+          } else if (c === '"') {
+            quote = true;
+          } else if (c === delim) {
+            row.push(cell);
+            cell = '';
+          } else if (c === '\r' && n === '\n') {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = '';
+            i++;
+          } else if (c === '\n' || c === '\r') {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += c;
+          }
+        }
+        if (cell || row.length) {
+          row.push(cell);
+          rows.push(row);
+        }
+        if (rows.length < 2) return [];
+        const headers = rows[0].map(function (h) { return h.trim(); });
+        const aliases = {
+          id: 'id',
+          createdat: 'createdAt',
+          'дата': 'createdAt',
+          situation: 'situation',
+          'ситуация': 'situation',
+          thoughts: 'thoughts',
+          'мысли': 'thoughts',
+          emotion: 'emotion',
+          'эмоция': 'emotion',
+          intensity: 'intensity',
+          'интенсивность': 'intensity',
+          body: 'body',
+          'тело': 'body',
+          reaction: 'reaction',
+          'реакция': 'reaction',
+          alternative: 'alternative',
+          'альтернатива': 'alternative'
+        };
+        return rows.slice(1).filter(function (r) {
+          return r.some(function (v) { return String(v).trim() !== ''; });
+        }).map(function (cols, idx) {
+          const obj = {};
+          headers.forEach(function (h, i) {
+            const key = aliases[h.toLowerCase()];
+            if (key) obj[key] = cols[i] != null ? cols[i] : '';
+          });
+          return normalizeEntry(obj, idx);
+        });
+      }
+
+      document.getElementById('import-backup').addEventListener('click', function () {
+        importInput.value = '';
+        importInput.click();
+      });
+
+      importInput.addEventListener('change', async function () {
+        const file = importInput.files && importInput.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const trimmed = text.replace(/^\uFEFF/, '').trim();
+          const parsed = trimmed.startsWith('[') || trimmed.startsWith('{')
+            ? JSON.parse(trimmed)
+            : parseCsv(text);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.entries) ? parsed.entries : []);
+          if (!list.length) {
+            showToast('Записи в файле не найдены');
+            return;
+          }
+          await saveItems(list);
+          showToast('Импортировано: ' + list.length);
+        } catch (e) {
+          showToast('Не удалось прочитать файл');
+        }
+      });
+
+      if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(function () {});
+      }
+      refreshEntries();
+    });
+  </script>
+</body>
+</html>
