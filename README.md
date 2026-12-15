@@ -1,0 +1,1 @@
+# smer-diary-v2
